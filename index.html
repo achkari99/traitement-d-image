@@ -1,0 +1,390 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ExpiryGuard - OCR Anti-Waste</title>
+  <style>
+    :root {
+      --bg: #060f1f;
+      --card: rgba(255, 255, 255, 0.06);
+      --line: rgba(255, 255, 255, 0.14);
+      --text: #e2e8f0;
+      --muted: #9fb0c8;
+      --brand: #22d3ee;
+      --brand-2: #34d399;
+      --warn: #fb923c;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      color: var(--text);
+      font-family: "Segoe UI", Tahoma, sans-serif;
+      background:
+        radial-gradient(circle at 15% 15%, rgba(34, 211, 238, 0.20), transparent 35%),
+        radial-gradient(circle at 85% 15%, rgba(249, 115, 22, 0.18), transparent 30%),
+        radial-gradient(circle at 70% 80%, rgba(16, 185, 129, 0.16), transparent 32%),
+        var(--bg);
+    }
+    main {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 24px 16px 40px;
+    }
+    header p { color: #67e8f9; letter-spacing: 0.16em; font-size: 12px; text-transform: uppercase; margin: 0; }
+    h1 { margin: 8px 0 10px; font-size: clamp(32px, 5vw, 56px); line-height: 1.06; }
+    h2 { margin: 0 0 16px; font-size: 26px; }
+    header > p:last-child { color: var(--muted); font-size: 18px; letter-spacing: 0; text-transform: none; margin-top: 8px; }
+    .design-link {
+      margin-top: 10px;
+      color: #bae6fd;
+      font-size: 13px;
+      letter-spacing: 0;
+      text-transform: none;
+    }
+    .design-link a {
+      color: #67e8f9;
+      text-decoration: none;
+      border-bottom: 1px solid rgba(103, 232, 249, 0.4);
+    }
+    section {
+      display: grid;
+      gap: 18px;
+      grid-template-columns: 1fr;
+    }
+    @media (min-width: 1024px) {
+      section { grid-template-columns: 1fr 1fr; }
+    }
+    section > div {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 22px;
+      padding: 20px;
+      backdrop-filter: blur(10px);
+    }
+    label, .text-sm { color: var(--muted); font-size: 14px; }
+    .grid { display: grid; gap: 10px; }
+    .grid-cols-2 { grid-template-columns: 1fr 1fr; }
+    .sm\:grid-cols-3 { grid-template-columns: 1fr; }
+    @media (min-width: 640px) { .sm\:grid-cols-3 { grid-template-columns: repeat(3, 1fr); } }
+    .flex { display: flex; }
+    .gap-2 { gap: 8px; }
+    .space-y-3 > * + * { margin-top: 10px; }
+    .hidden { display: none !important; }
+    input, button {
+      border-radius: 12px;
+      border: 1px solid var(--line);
+      background: rgba(8, 16, 34, 0.86);
+      color: var(--text);
+      font-size: 16px;
+      padding: 10px 12px;
+    }
+    input { width: 100%; }
+    button {
+      cursor: pointer;
+      font-weight: 700;
+      transition: transform 0.12s ease, opacity 0.12s ease, border-color 0.2s ease;
+    }
+    button:hover { transform: translateY(-1px); opacity: 0.96; }
+    #loadDatasetBtn, #analyzeBtn {
+      border: 0;
+      color: #03242a;
+      background: linear-gradient(135deg, var(--brand), var(--brand-2));
+    }
+    #startCamBtn {
+      border: 0;
+      color: #052419;
+      background: #34d399;
+    }
+    #captureBtn {
+      border: 0;
+      color: #2f1501;
+      background: var(--warn);
+    }
+    .mode-btn { background: rgba(2, 10, 24, 0.8); }
+    .mode-btn.active {
+      border-color: rgba(34, 211, 238, 0.65);
+      box-shadow: inset 0 0 0 1px rgba(34, 211, 238, 0.25);
+      background: rgba(34, 211, 238, 0.14);
+    }
+    #statusLine { margin-top: 0; margin-bottom: 14px; color: var(--muted); }
+    #canvas, #video {
+      width: 100%;
+      border-radius: 14px;
+      border: 1px solid var(--line);
+      background: #081532;
+      display: block;
+    }
+    pre, #adviceBox, .rounded-xl {
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: rgba(3, 9, 20, 0.72);
+      padding: 12px;
+    }
+    pre { min-height: 170px; max-height: 230px; overflow: auto; white-space: pre-wrap; }
+    code {
+      background: rgba(148, 163, 184, 0.15);
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      border-radius: 6px;
+      padding: 1px 5px;
+      font-size: 13px;
+    }
+  </style>
+</head>
+<body class="min-h-screen bg-slate-950 text-slate-100 font-body">
+  <div class="fixed inset-0 -z-10">
+    <div class="absolute inset-0 bg-[radial-gradient(circle_at_20%_20%,#0ea5e9_0%,transparent_35%),radial-gradient(circle_at_80%_10%,#f97316_0%,transparent_28%),radial-gradient(circle_at_70%_80%,#22c55e_0%,transparent_30%)] opacity-20"></div>
+    <div class="absolute inset-0 bg-slate-950/95"></div>
+  </div>
+
+  <main class="mx-auto max-w-7xl p-4 md:p-8">
+    <header class="mb-6 md:mb-8">
+      <p class="text-xs tracking-[0.2em] uppercase text-cyan-300">IoT OCR + Date Logic + LLM Advice</p>
+      <h1 class="font-display text-3xl md:text-5xl mt-2">ExpiryGuard Interface</h1>
+      <p class="text-slate-300 mt-2">Check expiry from dataset images or camera, then classify product status instantly.</p>
+      <p class="design-link">Need the new layout? <a href="/ui/studio">Open Studio</a></p>
+    </header>
+
+    <section class="grid gap-5 lg:grid-cols-2">
+      <div class="rounded-3xl border border-white/10 bg-white/5 backdrop-blur p-5 md:p-6">
+        <h2 class="font-display text-xl mb-4">Input</h2>
+
+        <div class="grid grid-cols-2 gap-3 mb-4">
+          <button id="modeDataset" class="mode-btn rounded-xl border border-cyan-400/40 bg-cyan-500/20 px-3 py-2 text-sm font-semibold">Dataset (d)</button>
+          <button id="modeCamera" class="mode-btn rounded-xl border border-white/20 px-3 py-2 text-sm font-semibold">Camera (c)</button>
+        </div>
+
+        <div id="datasetBox" class="space-y-3 mb-4">
+          <label class="block text-sm text-slate-300">Image name from <code>food images</code> (example: <code>1.jpeg</code>)</label>
+          <div class="flex gap-2">
+            <input id="datasetImageName" class="flex-1 rounded-xl bg-slate-900/80 border border-white/15 px-3 py-2 outline-none focus:border-cyan-400" placeholder="2.jfif" />
+            <button id="loadDatasetBtn" class="rounded-xl bg-cyan-500 px-4 py-2 font-semibold text-slate-950 hover:bg-cyan-400 transition">Load</button>
+          </div>
+        </div>
+
+        <div id="cameraBox" class="hidden space-y-3 mb-4">
+          <div class="flex gap-2">
+            <button id="startCamBtn" class="rounded-xl bg-emerald-500 px-4 py-2 font-semibold text-slate-950 hover:bg-emerald-400 transition">Start Camera</button>
+            <button id="captureBtn" class="rounded-xl bg-orange-500 px-4 py-2 font-semibold text-slate-950 hover:bg-orange-400 transition">Capture</button>
+          </div>
+          <p class="text-xs text-slate-400">Allow browser camera permission when prompted.</p>
+        </div>
+
+        <div class="rounded-2xl border border-white/15 bg-black/30 p-3">
+          <video id="video" class="hidden w-full rounded-xl" autoplay playsinline></video>
+          <canvas id="canvas" class="w-full rounded-xl bg-slate-900"></canvas>
+        </div>
+
+        <button id="analyzeBtn" class="mt-4 w-full rounded-xl bg-gradient-to-r from-cyan-400 to-emerald-400 text-slate-950 font-bold py-3 hover:opacity-90 transition">Analyze Product</button>
+      </div>
+
+      <div class="rounded-3xl border border-white/10 bg-white/5 backdrop-blur p-5 md:p-6">
+        <h2 class="font-display text-xl mb-4">Output</h2>
+        <p id="statusLine" class="text-sm text-slate-300 mb-4">Ready.</p>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-4">
+          <div class="rounded-xl border border-white/10 bg-slate-900/70 p-3">
+            <p class="text-xs text-slate-400">DLC</p>
+            <p id="dlcValue" class="font-semibold">-</p>
+          </div>
+          <div class="rounded-xl border border-white/10 bg-slate-900/70 p-3">
+            <p class="text-xs text-slate-400">Status</p>
+            <p id="statusValue" class="font-semibold">-</p>
+          </div>
+          <div class="rounded-xl border border-white/10 bg-slate-900/70 p-3">
+            <p class="text-xs text-slate-400">Days</p>
+            <p id="daysValue" class="font-semibold">-</p>
+          </div>
+        </div>
+
+        <div class="mb-4">
+          <p class="text-sm text-slate-300 mb-2">OCR Text</p>
+          <pre id="ocrText" class="h-40 overflow-auto rounded-xl border border-white/10 bg-slate-950/70 p-3 text-xs text-slate-200 whitespace-pre-wrap">-</pre>
+        </div>
+
+        <div>
+          <p class="text-sm text-slate-300 mb-2">Advice</p>
+          <div id="adviceBox" class="rounded-xl border border-white/10 bg-slate-950/70 p-3 text-sm text-slate-200 min-h-24">No advice yet.</div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const modeDatasetBtn = document.getElementById("modeDataset");
+    const modeCameraBtn = document.getElementById("modeCamera");
+    const datasetBox = document.getElementById("datasetBox");
+    const cameraBox = document.getElementById("cameraBox");
+    const loadDatasetBtn = document.getElementById("loadDatasetBtn");
+    const datasetImageName = document.getElementById("datasetImageName");
+    const startCamBtn = document.getElementById("startCamBtn");
+    const captureBtn = document.getElementById("captureBtn");
+    const analyzeBtn = document.getElementById("analyzeBtn");
+    const video = document.getElementById("video");
+    const canvas = document.getElementById("canvas");
+    const ctx = canvas.getContext("2d");
+
+    const statusLine = document.getElementById("statusLine");
+    const ocrText = document.getElementById("ocrText");
+    const dlcValue = document.getElementById("dlcValue");
+    const statusValue = document.getElementById("statusValue");
+    const daysValue = document.getElementById("daysValue");
+    const adviceBox = document.getElementById("adviceBox");
+    const API = {
+      analyzeDataset: "/api/analyze-dataset",
+      analyzeUpload: "/api/analyze-upload"
+    };
+    const DEFAULT_PRODUCT = "Produit inconnu";
+
+    let mode = "d";
+    let stream = null;
+    let hasImage = false;
+    let currentDatasetName = "";
+
+    function setMode(nextMode) {
+      mode = nextMode;
+      const datasetActive = mode === "d";
+      datasetBox.classList.toggle("hidden", !datasetActive);
+      cameraBox.classList.toggle("hidden", datasetActive);
+      modeDatasetBtn.classList.toggle("active", datasetActive);
+      modeCameraBtn.classList.toggle("active", !datasetActive);
+    }
+
+    function setStatus(msg) {
+      statusLine.textContent = msg;
+    }
+
+    function drawImageToCanvas(img) {
+      const maxW = 800;
+      const scale = Math.min(1, maxW / img.width);
+      canvas.width = Math.floor(img.width * scale);
+      canvas.height = Math.floor(img.height * scale);
+      ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+      hasImage = true;
+    }
+
+    function renderApiResult(data) {
+      ocrText.textContent = data.ocr_text || "(No text detected)";
+      dlcValue.textContent = data.expiry_date || "-";
+      statusValue.textContent = data.status || "NOT_FOUND";
+      daysValue.textContent = data.days_to_expiry === null || data.days_to_expiry === undefined
+        ? "-"
+        : String(data.days_to_expiry);
+      adviceBox.textContent = data.advice || "No advice returned.";
+    }
+
+    async function analyzeDataset() {
+      if (!currentDatasetName) {
+        setStatus("Load a dataset image first.");
+        return;
+      }
+      const body = {
+        image_name: currentDatasetName,
+        product_name: DEFAULT_PRODUCT,
+        engine: "easyocr",
+        prefer_gpu: true
+      };
+      const resp = await fetch(API.analyzeDataset, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(body)
+      });
+      if (!resp.ok) {
+        const err = await resp.json().catch(() => ({ detail: "Analyze dataset failed." }));
+        throw new Error(err.detail || "Analyze dataset failed.");
+      }
+      return resp.json();
+    }
+
+    async function analyzeCapturedImage() {
+      if (!hasImage) {
+        setStatus("Capture or load image first.");
+        return;
+      }
+      const blob = await new Promise(resolve => canvas.toBlob(resolve, "image/jpeg", 0.95));
+      const form = new FormData();
+      form.append("file", blob, "capture.jpg");
+      form.append("product_name", DEFAULT_PRODUCT);
+      form.append("engine", "easyocr");
+      form.append("prefer_gpu", "true");
+      const resp = await fetch(API.analyzeUpload, {
+        method: "POST",
+        body: form
+      });
+      if (!resp.ok) {
+        const err = await resp.json().catch(() => ({ detail: "Analyze upload failed." }));
+        throw new Error(err.detail || "Analyze upload failed.");
+      }
+      return resp.json();
+    }
+
+    async function runAnalysis() {
+      try {
+        setStatus("Analyzing with Python backend...");
+        const data = mode === "d" ? await analyzeDataset() : await analyzeCapturedImage();
+        if (!data) return;
+        renderApiResult(data);
+        setStatus("Analysis complete.");
+      } catch (err) {
+        setStatus(err.message || "Unexpected error.");
+      }
+    }
+
+    modeDatasetBtn.addEventListener("click", () => setMode("d"));
+    modeCameraBtn.addEventListener("click", () => setMode("c"));
+
+    loadDatasetBtn.addEventListener("click", () => {
+      const name = datasetImageName.value.trim();
+      if (!name) {
+        setStatus("Enter an image name first.");
+        return;
+      }
+      const img = new Image();
+      img.onload = () => {
+        drawImageToCanvas(img);
+        currentDatasetName = name;
+        setStatus(`Loaded food images/${name}`);
+      };
+      img.onerror = () => {
+        currentDatasetName = "";
+        setStatus(`Cannot load: /food-images/${name}`);
+      };
+      img.src = `/food-images/${encodeURIComponent(name)}`;
+    });
+
+    startCamBtn.addEventListener("click", async () => {
+      try {
+        stream = await navigator.mediaDevices.getUserMedia({ video: true });
+        video.srcObject = stream;
+        video.classList.remove("hidden");
+        setStatus("Camera started.");
+      } catch {
+        setStatus("Camera permission denied or unavailable.");
+      }
+    });
+
+    captureBtn.addEventListener("click", () => {
+      if (!video.srcObject) {
+        setStatus("Start camera first.");
+        return;
+      }
+      canvas.width = video.videoWidth || 640;
+      canvas.height = video.videoHeight || 480;
+      ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+      hasImage = true;
+      setStatus("Frame captured. Click Analyze Product.");
+    });
+
+    analyzeBtn.addEventListener("click", runAnalysis);
+    setMode("d");
+    canvas.width = 640;
+    canvas.height = 360;
+    ctx.fillStyle = "#0f172a";
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.fillStyle = "#94a3b8";
+    ctx.font = "16px Manrope";
+    ctx.fillText("Preview area", 20, 40);
+  </script>
+</body>
+</html>

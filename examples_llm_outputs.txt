@@ -1,0 +1,18 @@
+Exemples de conseils generes (fallback ou LLM selon config):
+
+1) Produit: Yaourt
+   Statut: ALERTE_GASPILLAGE
+   Conseil attendu:
+   - Proposer une recette rapide a consommer dans la journee.
+
+2) Produit: Poisson frais
+   Statut: PERIME_ANOMALIE
+   Conseil attendu:
+   - Deconseiller la consommation.
+   - Mentionner un risque sanitaire (intoxication alimentaire possible).
+   - Ajouter consigne de tri/recyclage de l'emballage.
+
+3) Produit: Riz
+   Statut: VALIDE
+   Conseil attendu:
+   - Pas d'alerte, produit encore consommable.

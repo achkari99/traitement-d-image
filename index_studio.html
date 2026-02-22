@@ -1,0 +1,747 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ExpiryGuard - Studio Workspace</title>
+  <style>
+    :root {
+      --bg-a: #f5f1e8;
+      --bg-b: #ece6d9;
+      --ink: #1f2a33;
+      --ink-soft: #556371;
+      --line: #cfd7df;
+      --card: rgba(255, 255, 255, 0.85);
+      --panel: #ffffff;
+      --brand: #1a6a8b;
+      --brand-deep: #12536d;
+      --ok: #2f6d4b;
+      --warn: #a36030;
+      --danger: #8a3131;
+      --shadow: 0 14px 34px rgba(22, 38, 48, 0.12);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      color: var(--ink);
+      font-family: "Bahnschrift", "Trebuchet MS", sans-serif;
+      background:
+        radial-gradient(circle at 4% 8%, rgba(26, 106, 139, 0.14), transparent 30%),
+        radial-gradient(circle at 93% 5%, rgba(163, 96, 48, 0.12), transparent 27%),
+        linear-gradient(140deg, var(--bg-a), var(--bg-b));
+      position: relative;
+      overflow-x: hidden;
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      background:
+        repeating-linear-gradient(
+          90deg,
+          rgba(31, 42, 51, 0.03) 0px,
+          rgba(31, 42, 51, 0.03) 1px,
+          transparent 1px,
+          transparent 46px
+        );
+      mask-image: radial-gradient(circle at 50% 0%, black 28%, transparent 78%);
+    }
+
+    .shell {
+      max-width: 1220px;
+      margin: 0 auto;
+      padding: 24px 14px 38px;
+      display: grid;
+      gap: 14px;
+    }
+
+    .masthead {
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      background: var(--card);
+      box-shadow: var(--shadow);
+      padding: 16px 18px;
+      display: grid;
+      gap: 10px;
+      animation: rise 0.7s ease both;
+    }
+
+    .masthead-top {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .eyebrow {
+      display: inline-block;
+      border: 1px solid rgba(26, 106, 139, 0.3);
+      border-radius: 999px;
+      padding: 4px 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.14em;
+      font-size: 11px;
+      color: var(--brand);
+      background: rgba(255, 255, 255, 0.66);
+    }
+
+    .switch-link {
+      font-size: 13px;
+      color: var(--ink-soft);
+      white-space: nowrap;
+    }
+
+    .switch-link a {
+      color: var(--brand-deep);
+      text-decoration: none;
+      border-bottom: 1px solid rgba(18, 83, 109, 0.38);
+    }
+
+    h1 {
+      margin: 0;
+      font-family: "Cambria", "Book Antiqua", serif;
+      font-size: clamp(31px, 5vw, 54px);
+      line-height: 1.04;
+    }
+
+    .subtitle {
+      margin: 0;
+      color: var(--ink-soft);
+      max-width: 820px;
+      font-size: clamp(14px, 1.9vw, 18px);
+    }
+
+    .workflow {
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.76);
+      padding: 10px;
+      display: grid;
+      gap: 8px;
+      animation: rise 0.8s ease both;
+      animation-delay: 0.08s;
+    }
+
+    .workflow h2 {
+      margin: 0;
+      font-size: 14px;
+      color: var(--ink-soft);
+      letter-spacing: 0.07em;
+      text-transform: uppercase;
+      font-weight: 700;
+    }
+
+    .step-row {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .step {
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.9);
+      padding: 9px 10px;
+      font-size: 13px;
+      color: var(--ink-soft);
+      transition: border-color 0.2s ease, background 0.2s ease;
+    }
+
+    .step.active {
+      border-color: rgba(26, 106, 139, 0.5);
+      background: rgba(26, 106, 139, 0.1);
+      color: #1f475a;
+    }
+
+    .control-strip {
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      background: var(--card);
+      box-shadow: var(--shadow);
+      padding: 14px;
+      display: grid;
+      gap: 10px;
+      animation: rise 0.82s ease both;
+      animation-delay: 0.14s;
+    }
+
+    .strip-header {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .strip-header h2 {
+      margin: 0;
+      font-size: 20px;
+      font-family: "Cambria", "Book Antiqua", serif;
+    }
+
+    .mode-buttons {
+      display: inline-grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 7px;
+      width: min(100%, 320px);
+    }
+
+    .mode-btn {
+      font: inherit;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 9px 10px;
+      cursor: pointer;
+      background: rgba(255, 255, 255, 0.72);
+      color: var(--ink);
+      font-weight: 700;
+      transition: transform 0.15s ease, background 0.2s ease, border-color 0.2s ease;
+    }
+
+    .mode-btn:hover { transform: translateY(-1px); }
+
+    .mode-btn.active {
+      border-color: rgba(26, 106, 139, 0.6);
+      background: rgba(26, 106, 139, 0.12);
+    }
+
+    .actions {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+    }
+
+    .hidden { display: none !important; }
+
+    label, .hint {
+      color: var(--ink-soft);
+      font-size: 13px;
+    }
+
+    .dataset-row, .camera-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    input, button {
+      font: inherit;
+      border-radius: 10px;
+      border: 1px solid var(--line);
+      padding: 10px 12px;
+    }
+
+    input {
+      min-width: 200px;
+      flex: 1;
+      background: rgba(255, 255, 255, 0.86);
+      color: var(--ink);
+      outline: none;
+    }
+
+    input:focus {
+      border-color: rgba(26, 106, 139, 0.6);
+      box-shadow: 0 0 0 3px rgba(26, 106, 139, 0.12);
+    }
+
+    button {
+      cursor: pointer;
+      font-weight: 700;
+      transition: transform 0.14s ease, opacity 0.14s ease;
+    }
+
+    button:hover {
+      transform: translateY(-1px);
+      opacity: 0.95;
+    }
+
+    #loadDatasetBtn, #analyzeBtn {
+      border-color: transparent;
+      background: linear-gradient(135deg, var(--brand), var(--brand-deep));
+      color: #eff7fb;
+    }
+
+    #startCamBtn {
+      border-color: transparent;
+      background: var(--ok);
+      color: #effaf4;
+    }
+
+    #captureBtn {
+      border-color: transparent;
+      background: var(--warn);
+      color: #fff6ef;
+    }
+
+    #analyzeBtn {
+      width: 100%;
+      padding: 11px 12px;
+      font-size: 15px;
+      letter-spacing: 0.01em;
+    }
+
+    .workspace {
+      display: grid;
+      gap: 14px;
+      grid-template-columns: 1fr;
+    }
+
+    @media (min-width: 980px) {
+      .workspace {
+        grid-template-columns: minmax(0, 1.3fr) minmax(0, 0.7fr);
+      }
+    }
+
+    .preview-card,
+    .output-card {
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      background: var(--card);
+      box-shadow: var(--shadow);
+      padding: 14px;
+      animation: rise 0.86s ease both;
+      animation-delay: 0.2s;
+    }
+
+    .output-card {
+      animation-delay: 0.26s;
+    }
+
+    .preview-top,
+    .output-top {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      align-items: center;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+
+    .preview-top h2,
+    .output-top h2 {
+      margin: 0;
+      font-size: 20px;
+      font-family: "Cambria", "Book Antiqua", serif;
+    }
+
+    #statusLine {
+      margin: 0;
+      padding: 8px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--line);
+      background: rgba(255, 255, 255, 0.82);
+      color: var(--ink-soft);
+      font-size: 13px;
+    }
+
+    #statusLine[data-tone="ok"] {
+      color: #1f5b3b;
+      border-color: rgba(47, 109, 75, 0.35);
+      background: rgba(237, 250, 242, 0.9);
+    }
+
+    #statusLine[data-tone="error"] {
+      color: var(--danger);
+      border-color: rgba(138, 49, 49, 0.35);
+      background: rgba(255, 240, 240, 0.88);
+    }
+
+    .preview-frame {
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 10px;
+      background: rgba(247, 251, 255, 0.72);
+    }
+
+    #video, #canvas {
+      width: 100%;
+      border-radius: 10px;
+      border: 1px solid rgba(99, 120, 136, 0.4);
+      background: #d8e3ea;
+      display: block;
+    }
+
+    .metrics {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    @media (min-width: 640px) {
+      .metrics {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+    }
+
+    .metric {
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: var(--panel);
+      padding: 9px;
+    }
+
+    .metric p {
+      margin: 0;
+      line-height: 1.4;
+    }
+
+    .metric p:first-child {
+      color: var(--ink-soft);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      font-size: 11px;
+    }
+
+    .block-title {
+      margin: 0 0 6px;
+      color: var(--ink-soft);
+      font-size: 12px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    pre, #adviceBox {
+      margin: 0;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: var(--panel);
+      padding: 10px;
+    }
+
+    pre {
+      min-height: 142px;
+      max-height: 210px;
+      overflow: auto;
+      white-space: pre-wrap;
+      font-size: 12px;
+      font-family: "Consolas", "Lucida Console", monospace;
+    }
+
+    #adviceBox {
+      min-height: 96px;
+      margin-top: 10px;
+      line-height: 1.45;
+    }
+
+    code {
+      background: rgba(26, 106, 139, 0.1);
+      border: 1px solid rgba(26, 106, 139, 0.25);
+      border-radius: 6px;
+      padding: 1px 5px;
+      font-size: 12px;
+    }
+
+    .pop {
+      animation: pop 0.3s ease;
+    }
+
+    @keyframes rise {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes pop {
+      0% { transform: scale(0.985); }
+      100% { transform: scale(1); }
+    }
+  </style>
+</head>
+<body>
+  <main class="shell">
+    <header class="masthead">
+      <div class="masthead-top">
+        <span class="eyebrow">ExpiryGuard Studio</span>
+        <div class="switch-link">Need the original page? <a href="/ui/classic">Open Classic</a></div>
+      </div>
+      <h1>Product Expiry Workspace</h1>
+      <p class="subtitle">Load a dataset image or capture from camera, then run OCR and expiry classification through your Python backend pipeline.</p>
+    </header>
+
+    <section class="workflow">
+      <h2>Workflow Track</h2>
+      <div class="step-row">
+        <div id="stepLoad" class="step active">1. Load or capture an image</div>
+        <div id="stepAnalyze" class="step">2. Run backend analysis</div>
+        <div id="stepResult" class="step">3. Review expiry decision</div>
+      </div>
+    </section>
+
+    <section class="control-strip">
+      <div class="strip-header">
+        <h2>Input Controls</h2>
+        <div class="mode-buttons">
+          <button id="modeDataset" class="mode-btn active">Dataset Mode</button>
+          <button id="modeCamera" class="mode-btn">Camera Mode</button>
+        </div>
+      </div>
+
+      <div class="actions">
+        <div id="datasetBox">
+          <label>Image name from <code>food images</code> (example: <code>1.jpeg</code>)</label>
+          <div class="dataset-row">
+            <input id="datasetImageName" placeholder="2.jfif" />
+            <button id="loadDatasetBtn">Load Image</button>
+          </div>
+        </div>
+
+        <div id="cameraBox" class="hidden">
+          <label>Capture one frame from your webcam and analyze it.</label>
+          <div class="camera-row">
+            <button id="startCamBtn">Start Camera</button>
+            <button id="captureBtn">Capture Frame</button>
+          </div>
+          <p class="hint">Browser permission is required for camera access.</p>
+        </div>
+
+        <button id="analyzeBtn">Analyze Product</button>
+      </div>
+    </section>
+
+    <section class="workspace">
+      <article class="preview-card">
+        <div class="preview-top">
+          <h2>Preview Stage</h2>
+          <p id="statusLine" data-tone="neutral">Ready.</p>
+        </div>
+        <div class="preview-frame">
+          <video id="video" class="hidden" autoplay playsinline></video>
+          <canvas id="canvas"></canvas>
+        </div>
+      </article>
+
+      <article class="output-card" id="outputCard">
+        <div class="output-top">
+          <h2>Analysis Output</h2>
+        </div>
+
+        <div class="metrics">
+          <div class="metric">
+            <p>DLC</p>
+            <p id="dlcValue">-</p>
+          </div>
+          <div class="metric">
+            <p>Status</p>
+            <p id="statusValue">-</p>
+          </div>
+          <div class="metric">
+            <p>Days</p>
+            <p id="daysValue">-</p>
+          </div>
+        </div>
+
+        <p class="block-title">OCR Text</p>
+        <pre id="ocrText">-</pre>
+
+        <p class="block-title" style="margin-top: 10px;">Advice</p>
+        <div id="adviceBox">No advice yet.</div>
+      </article>
+    </section>
+  </main>
+
+  <script>
+    const modeDatasetBtn = document.getElementById("modeDataset");
+    const modeCameraBtn = document.getElementById("modeCamera");
+    const datasetBox = document.getElementById("datasetBox");
+    const cameraBox = document.getElementById("cameraBox");
+    const loadDatasetBtn = document.getElementById("loadDatasetBtn");
+    const datasetImageName = document.getElementById("datasetImageName");
+    const startCamBtn = document.getElementById("startCamBtn");
+    const captureBtn = document.getElementById("captureBtn");
+    const analyzeBtn = document.getElementById("analyzeBtn");
+    const video = document.getElementById("video");
+    const canvas = document.getElementById("canvas");
+    const ctx = canvas.getContext("2d");
+
+    const stepLoad = document.getElementById("stepLoad");
+    const stepAnalyze = document.getElementById("stepAnalyze");
+    const stepResult = document.getElementById("stepResult");
+    const outputCard = document.getElementById("outputCard");
+
+    const statusLine = document.getElementById("statusLine");
+    const ocrText = document.getElementById("ocrText");
+    const dlcValue = document.getElementById("dlcValue");
+    const statusValue = document.getElementById("statusValue");
+    const daysValue = document.getElementById("daysValue");
+    const adviceBox = document.getElementById("adviceBox");
+
+    const API = {
+      analyzeDataset: "/api/analyze-dataset",
+      analyzeUpload: "/api/analyze-upload"
+    };
+    const DEFAULT_PRODUCT = "Produit inconnu";
+
+    let mode = "d";
+    let stream = null;
+    let hasImage = false;
+    let currentDatasetName = "";
+
+    function setStep(active) {
+      stepLoad.classList.toggle("active", active === 1);
+      stepAnalyze.classList.toggle("active", active === 2);
+      stepResult.classList.toggle("active", active === 3);
+    }
+
+    function setMode(nextMode) {
+      mode = nextMode;
+      const datasetActive = mode === "d";
+      datasetBox.classList.toggle("hidden", !datasetActive);
+      cameraBox.classList.toggle("hidden", datasetActive);
+      modeDatasetBtn.classList.toggle("active", datasetActive);
+      modeCameraBtn.classList.toggle("active", !datasetActive);
+    }
+
+    function setStatus(message, tone = "neutral") {
+      statusLine.textContent = message;
+      statusLine.dataset.tone = tone;
+    }
+
+    function drawImageToCanvas(img) {
+      const maxW = 1000;
+      const scale = Math.min(1, maxW / img.width);
+      canvas.width = Math.floor(img.width * scale);
+      canvas.height = Math.floor(img.height * scale);
+      ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+      hasImage = true;
+      setStep(2);
+    }
+
+    function renderApiResult(data) {
+      ocrText.textContent = data.ocr_text || "(No text detected)";
+      dlcValue.textContent = data.expiry_date || "-";
+      statusValue.textContent = data.status || "NOT_FOUND";
+      daysValue.textContent = data.days_to_expiry === null || data.days_to_expiry === undefined
+        ? "-"
+        : String(data.days_to_expiry);
+      adviceBox.textContent = data.advice || "No advice returned.";
+
+      outputCard.classList.remove("pop");
+      void outputCard.offsetWidth;
+      outputCard.classList.add("pop");
+      setStep(3);
+    }
+
+    async function analyzeDataset() {
+      if (!currentDatasetName) {
+        setStatus("Load a dataset image first.", "error");
+        return;
+      }
+      const body = {
+        image_name: currentDatasetName,
+        product_name: DEFAULT_PRODUCT,
+        engine: "easyocr",
+        prefer_gpu: true
+      };
+      const resp = await fetch(API.analyzeDataset, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(body)
+      });
+      if (!resp.ok) {
+        const err = await resp.json().catch(() => ({ detail: "Analyze dataset failed." }));
+        throw new Error(err.detail || "Analyze dataset failed.");
+      }
+      return resp.json();
+    }
+
+    async function analyzeCapturedImage() {
+      if (!hasImage) {
+        setStatus("Capture or load an image first.", "error");
+        return;
+      }
+      const blob = await new Promise(resolve => canvas.toBlob(resolve, "image/jpeg", 0.95));
+      const form = new FormData();
+      form.append("file", blob, "capture.jpg");
+      form.append("product_name", DEFAULT_PRODUCT);
+      form.append("engine", "easyocr");
+      form.append("prefer_gpu", "true");
+      const resp = await fetch(API.analyzeUpload, {
+        method: "POST",
+        body: form
+      });
+      if (!resp.ok) {
+        const err = await resp.json().catch(() => ({ detail: "Analyze upload failed." }));
+        throw new Error(err.detail || "Analyze upload failed.");
+      }
+      return resp.json();
+    }
+
+    async function runAnalysis() {
+      try {
+        setStep(2);
+        setStatus("Analyzing with Python backend...");
+        const data = mode === "d" ? await analyzeDataset() : await analyzeCapturedImage();
+        if (!data) return;
+        renderApiResult(data);
+        setStatus("Analysis complete.", "ok");
+      } catch (err) {
+        setStatus(err.message || "Unexpected error.", "error");
+      }
+    }
+
+    modeDatasetBtn.addEventListener("click", () => setMode("d"));
+    modeCameraBtn.addEventListener("click", () => setMode("c"));
+
+    loadDatasetBtn.addEventListener("click", () => {
+      const name = datasetImageName.value.trim();
+      if (!name) {
+        setStatus("Enter an image name first.", "error");
+        return;
+      }
+      const img = new Image();
+      img.onload = () => {
+        drawImageToCanvas(img);
+        currentDatasetName = name;
+        setStatus(`Loaded food images/${name}`, "ok");
+      };
+      img.onerror = () => {
+        currentDatasetName = "";
+        setStatus(`Cannot load: /food-images/${name}`, "error");
+      };
+      img.src = `/food-images/${encodeURIComponent(name)}`;
+    });
+
+    startCamBtn.addEventListener("click", async () => {
+      try {
+        stream = await navigator.mediaDevices.getUserMedia({ video: true });
+        video.srcObject = stream;
+        video.classList.remove("hidden");
+        setStatus("Camera started.", "ok");
+      } catch {
+        setStatus("Camera permission denied or unavailable.", "error");
+      }
+    });
+
+    captureBtn.addEventListener("click", () => {
+      if (!video.srcObject) {
+        setStatus("Start camera first.", "error");
+        return;
+      }
+      canvas.width = video.videoWidth || 640;
+      canvas.height = video.videoHeight || 480;
+      ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+      hasImage = true;
+      setStep(2);
+      setStatus("Frame captured. Click Analyze Product.", "ok");
+    });
+
+    analyzeBtn.addEventListener("click", runAnalysis);
+
+    setMode("d");
+    setStep(1);
+    canvas.width = 640;
+    canvas.height = 360;
+    ctx.fillStyle = "#d5e1e8";
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.fillStyle = "#4b5e6d";
+    ctx.font = "600 16px Bahnschrift";
+    ctx.fillText("Preview stage", 20, 40);
+  </script>
+</body>
+</html>

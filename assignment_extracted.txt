@@ -1,0 +1,34 @@
+===== PAGE 1 =====
+Système IoT de Gestion de Péremption et Anti-Gaspillage par OCR 
+L'objectif est de réduire le gaspillage alimentaire. Le système doit scanner les emballages, 
+extraire automatiquement la date limite de consommation (DLC) via OCR, détecter les 
+produits périmés ou proches de l'être, et fournir des recommandations de consommation. 
+2. Données (Dataset) 
+Vous devez créer votre propre dataset ou utiliserez un dataset public type "Expiry Date 
+Images Dataset" (disponible sur Kaggle)  
+3. Travail demandé 
+Partie A : Computer Vision et OCR 
+ Utiliser une librairie OCR robuste (ex: EasyOCR, PaddleOCR ou Tesseract). 
+ Développer un pipeline de traitement d'image : prétraitement (contraste, bruit) -> 
+détection de texte -> reconnaissance de caractères. 
+ Implémenter un filtre (via Expressions Régulières / Regex) pour isoler spécifiquement 
+la date (format JJ/MM/AAAA) parmi les autres textes de l'emballage. 
+Partie B : Simulation IoT et Logique de Gestion 
+ Simuler un scanner intelligent (caméra IoT) qui traite l'image d'un produit entrant. 
+ Comparer la date extraite avec la date actuelle du système. 
+ Définir les états : 
+o Valide (Date > Aujourd'hui + 3 jours). 
+o Alerte Gaspillage (Date entre Aujourd'hui et +3 jours). 
+o Anomalie / Périmé (Date < Aujourd'hui). 
+Partie C : IA Générative (LLM) 
+ En cas d'alerte (produit proche de la date) ou de péremption, envoyer les infos au 
+LLM. 
+ Le LLM doit agir comme un Assistant Culinaire et Sanitaire : 
+o Si proche de la date : Suggérer une recette rapide pour consommer le produit 
+immédiatement. 
+o Si périmé : Indiquer les risques sanitaires spécifiques au produit ou les 
+consignes de recyclage de l'emballage. 
+4. Livrables 
+Code source (pipeline OCR + Regex), script de simulation de vérification de date, et exemples 
+de conseils générés par le LLM pour différents produits. 
+ 

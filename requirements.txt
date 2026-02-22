@@ -1,0 +1,8 @@
+opencv-python
+easyocr
+pytesseract
+pypdf
+python-dotenv
+fastapi
+uvicorn
+python-multipart

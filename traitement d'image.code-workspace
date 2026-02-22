@@ -1,0 +1,13 @@
+{
+	"folders": [
+		{
+			"name": "traitement d'image",
+			"path": "."
+		},
+		{
+			"name": "food images",
+			"path": "../../Desktop/food images"
+		}
+	],
+	"settings": {}
+}

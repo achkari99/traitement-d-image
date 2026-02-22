@@ -1,0 +1,39 @@
+project.py
+CLI app entrypoint. Handles interactive flow (dataset vs camera), captures/loads images, runs OCR + date classification, prints results.
+
+ocr_pipeline.py
+Core OCR pipeline. Image preprocessing, region selection, EasyOCR/Tesseract reading, date extraction/parsing, date selection logic.
+
+date_logic.py
+Business rules for expiry classification:
+
+VALIDE
+ALERTE_GASPILLAGE
+PERIME_ANOMALIE
+llm_advisor.py
+Generates advice text based on status. Calls Ollama Cloud API (gpt-oss:20b) and has fallback advice if API is unavailable.
+
+api_server.py
+FastAPI backend for web interface:
+
+serves index.html
+serves dataset images (/food-images)
+endpoints to analyze dataset image and uploaded/camera image
+returns OCR + classification + advice JSON
+index.html
+Frontend web interface. Lets user choose dataset/camera, preview image, call backend API, and display OCR/status/advice.
+
+simulate_dates.py
+Simple simulation script to test classification/advice logic without OCR/camera.
+
+requirements.txt
+Python dependencies list.
+
+README.md
+Run/setup instructions (CLI and web).
+
+.env / .env.example
+Environment config (Ollama API key/base URL template).
+
+.gitignore
+Ignores sensitive/generated files (.env, caches).
